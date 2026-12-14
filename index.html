@@ -85,28 +85,28 @@
             <div class="form-grid">
               <div class="field">
                 <label for="educationLevel">المستوى التعليمي</label>
-                <select id="educationLevel" name="educationLevel" required>
-                  <option value="" selected disabled>اختر المستوى</option>
-                  <option>ثانوي</option>
-                  <option>بكالوريوس</option>
-                  <option>ماجستير</option>
-                  <option>دكتوراه</option>
-                  <option>دبلوم أو شهادة</option>
-                </select>
+                <input id="educationLevel" name="educationLevel" type="hidden" value="" />
+                <div class="choice-chips" data-choice-for="educationLevel" role="radiogroup" aria-label="المستوى التعليمي">
+                  <button type="button" class="choice-chip" data-value="ثانوي">ثانوي</button>
+                  <button type="button" class="choice-chip" data-value="بكالوريوس">بكالوريوس</button>
+                  <button type="button" class="choice-chip" data-value="ماجستير">ماجستير</button>
+                  <button type="button" class="choice-chip" data-value="دكتوراه">دكتوراه</button>
+                  <button type="button" class="choice-chip" data-value="دبلوم أو شهادة">دبلوم أو شهادة</button>
+                </div>
                 <span class="error" id="educationLevelError"></span>
               </div>
 
               <div class="field">
                 <label for="academicStage">المرحلة الدراسية</label>
-                <select id="academicStage" name="academicStage" required>
-                  <option value="" selected disabled>اختر المرحلة</option>
-                  <option>السنة الأولى</option>
-                  <option>السنة الثانية</option>
-                  <option>السنة الثالثة</option>
-                  <option>السنة الرابعة</option>
-                  <option>خريج حديث</option>
-                  <option>دراسات العليا</option>
-                </select>
+                <input id="academicStage" name="academicStage" type="hidden" value="" />
+                <div class="choice-chips" data-choice-for="academicStage" role="radiogroup" aria-label="المرحلة الدراسية">
+                  <button type="button" class="choice-chip" data-value="السنة الأولى">السنة الأولى</button>
+                  <button type="button" class="choice-chip" data-value="السنة الثانية">السنة الثانية</button>
+                  <button type="button" class="choice-chip" data-value="السنة الثالثة">السنة الثالثة</button>
+                  <button type="button" class="choice-chip" data-value="السنة الرابعة">السنة الرابعة</button>
+                  <button type="button" class="choice-chip" data-value="خريج حديث">خريج حديث</button>
+                  <button type="button" class="choice-chip" data-value="دراسات العليا">دراسات العليا</button>
+                </div>
                 <span class="error" id="academicStageError"></span>
               </div>
 

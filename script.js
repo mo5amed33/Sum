@@ -62,6 +62,29 @@ function translateVisibleErrors() {
   });
 }
 
+function initChoiceChips() {
+  document.querySelectorAll("[data-choice-for]").forEach((group) => {
+    const inputId = group.dataset.choiceFor;
+    const input = document.getElementById(inputId);
+
+    group.querySelectorAll(".choice-chip").forEach((chip) => {
+      const selected = chip.dataset.value === input.value;
+      chip.classList.toggle("active", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+      chip.addEventListener("click", () => {
+        group.querySelectorAll(".choice-chip").forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-pressed", "false");
+        });
+        chip.classList.add("active");
+        chip.setAttribute("aria-pressed", "true");
+        input.value = chip.dataset.value;
+        setError(inputId, "");
+      });
+    });
+  });
+}
+
 function validateStep(step) {
   let valid = true;
   const isArabic = document.documentElement.lang !== "en";
@@ -122,14 +145,51 @@ function validateStep(step) {
   return valid;
 }
 
+initChoiceChips();
+
 nextButton.addEventListener("click", () => {
   if (!validateStep(currentStep)) return;
 
   if (currentStep < steps.length) {
     showStep(currentStep + 1);
   } else {
-    nextButton.disabled = true;
-    nextButton.querySelector("span").textContent = "تم إنشاء الحساب";
+    const selectedLanguages = Array.from(
+      document.querySelectorAll('input[name="languages"]:checked')
+    ).map((input) => input.value);
+    const selectedInterests = Array.from(
+      document.querySelectorAll('input[name="interests"]:checked')
+    ).map((input) => input.value);
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const major = document.getElementById("major").value.trim();
+    const majorKey = findMajorKey(major);
+    const fullNameTranslations = getNameTranslations(fullName);
+    const profile = {
+      fullName,
+      fullNameTranslations,
+      fullNameArabic: fullNameTranslations.ar,
+      fullNameEnglish: fullNameTranslations.en,
+      email: document.getElementById("email").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      educationLevel: document.getElementById("educationLevel").value,
+      academicStage: document.getElementById("academicStage").value,
+      major,
+      majorKey,
+      majorTranslations: majorKey
+        ? {
+            ar: translations.ar.majors[majorKey],
+            en: translations.en.majors[majorKey],
+          }
+        : { ar: major, en: major },
+      languages: selectedLanguages,
+      interests: selectedInterests,
+      skills: document.getElementById("skills").value.trim(),
+      experience: document.getElementById("experience").value.trim(),
+      language: document.documentElement.lang === "en" ? "en" : "ar",
+    };
+
+    localStorage.setItem("sum_student_profile", JSON.stringify(profile));
+    window.location.href = "dashboard.html";
   }
 });
 
@@ -180,6 +240,28 @@ const translations = {
       fieldRequired: "هذا الحقل مطلوب",
       termsRequired: "يجب الموافقة على الشروط والأحكام للمتابعة",
     },
+    majors: {
+      softwareEngineering: "هندسة البرمجيات",
+      computerScience: "علوم الحاسوب",
+      informationTechnology: "تقنية المعلومات",
+      dataScience: "علم البيانات",
+      cybersecurity: "الأمن السيبراني",
+      engineering: "الهندسة",
+      medicine: "الطب",
+      businessAdministration: "إدارة الأعمال",
+      marketing: "التسويق",
+      design: "التصميم",
+      law: "القانون",
+      biology: "علم الأحياء",
+      physics: "الفيزياء",
+      mathematics: "الرياضيات",
+      economics: "الاقتصاد",
+      architecture: "العمارة",
+      psychology: "علم النفس",
+      nursing: "التمريض",
+      pharmacy: "الصيدلة",
+      accounting: "المحاسبة",
+    },
   },
   en: {
     title: "Join Sum",
@@ -203,8 +285,155 @@ const translations = {
       fieldRequired: "This field is required",
       termsRequired: "You must agree to the Terms and Conditions to continue",
     },
+    majors: {
+      softwareEngineering: "Software Engineering",
+      computerScience: "Computer Science",
+      informationTechnology: "Information Technology",
+      dataScience: "Data Science",
+      cybersecurity: "Cybersecurity",
+      engineering: "Engineering",
+      medicine: "Medicine",
+      businessAdministration: "Business Administration",
+      marketing: "Marketing",
+      design: "Design",
+      law: "Law",
+      biology: "Biology",
+      physics: "Physics",
+      mathematics: "Mathematics",
+      economics: "Economics",
+      architecture: "Architecture",
+      psychology: "Psychology",
+      nursing: "Nursing",
+      pharmacy: "Pharmacy",
+      accounting: "Accounting",
+    },
   },
 };
+
+const majorAliases = {
+  softwareEngineering: ["software engineering", "هندسة البرمجيات"],
+  computerScience: ["computer science", "علوم الحاسوب", "علوم الكمبيوتر"],
+  informationTechnology: ["information technology", "تقنية المعلومات", "تكنولوجيا المعلومات"],
+  dataScience: ["data science", "علم البيانات"],
+  cybersecurity: ["cybersecurity", "cyber security", "الأمن السيبراني", "الأمن الإلكتروني"],
+  engineering: ["engineering", "الهندسة"],
+  medicine: ["medicine", "الطب", "الطب البشري"],
+  businessAdministration: ["business administration", "إدارة الأعمال", "ادارة الاعمال"],
+  marketing: ["marketing", "التسويق"],
+  design: ["design", "التصميم"],
+  law: ["law", "القانون"],
+  biology: ["biology", "علم الأحياء", "الأحياء"],
+  physics: ["physics", "الفيزياء"],
+  mathematics: ["mathematics", "math", "الرياضيات"],
+  economics: ["economics", "الاقتصاد"],
+  architecture: ["architecture", "العمارة", "الهندسة المعمارية"],
+  psychology: ["psychology", "علم النفس"],
+  nursing: ["nursing", "التمريض"],
+  pharmacy: ["pharmacy", "الصيدلة"],
+  accounting: ["accounting", "المحاسبة"],
+};
+
+function normalizeText(value) {
+  return value.trim().toLowerCase().replace(/[ًٌٍَُِّْـ]/g, "").replace(/\s+/g, " ");
+}
+
+function findMajorKey(major) {
+  const normalizedMajor = normalizeText(major);
+  return Object.entries(majorAliases).find(([, aliases]) =>
+    aliases.some((alias) => normalizeText(alias) === normalizedMajor)
+  )?.[0] || "";
+}
+
+function transliterateArabicToEnglish(value) {
+  const letters = {
+    ا: "a", أ: "a", إ: "i", آ: "aa", ب: "b", ت: "t", ث: "th", ج: "g",
+    ح: "h", خ: "kh", د: "d", ذ: "dh", ر: "r", ز: "z", س: "s", ش: "sh",
+    ص: "s", ض: "d", ط: "t", ظ: "z", ع: "a", غ: "gh", ف: "f", ق: "q",
+    ك: "k", ل: "l", م: "m", ن: "n", ه: "h", و: "w", ي: "y", ى: "a",
+    ة: "a", ء: "", ئ: "y", ؤ: "w",
+  };
+  const knownNames = {
+    محمد: "Mohamed",
+    أحمد: "Ahmed",
+    محمود: "Mahmoud",
+    سارة: "Sarah",
+    علي: "Ali",
+    يوسف: "Youssef",
+    عمر: "Omar",
+    مريم: "Maryam",
+    نور: "Nour",
+    فاطمة: "Fatima",
+    منى: "Mona",
+    خالد: "Khaled",
+    مصطفى: "Mostafa",
+    هبة: "Heba",
+    آية: "Aya",
+    إبراهيم: "Ibrahim",
+    عبدالله: "Abdullah",
+    ريم: "Reem",
+    سلمى: "Salma",
+  };
+  return value.split(/(\s+)/).map((part) => {
+    const normalized = part.replace(/[ًٌٍَُِّْـ]/g, "");
+    if (knownNames[normalized]) return knownNames[normalized];
+    return normalized.split("").map((letter) => letters[letter] ?? letter).join("");
+  }).join("");
+}
+
+function transliterateEnglishToArabic(value) {
+  const knownNames = {
+    mohamed: "محمد",
+    mohammed: "محمد",
+    ahmed: "أحمد",
+    mahmoud: "محمود",
+    sarah: "سارة",
+    sara: "سارة",
+    ali: "علي",
+    youssef: "يوسف",
+    yusuf: "يوسف",
+    omar: "عمر",
+    maryam: "مريم",
+    mariam: "مريم",
+    nour: "نور",
+    noor: "نور",
+    fatima: "فاطمة",
+    mona: "منى",
+    khaled: "خالد",
+    mustafa: "مصطفى",
+    heba: "هبة",
+    aya: "آية",
+    ibrahim: "إبراهيم",
+    abdullah: "عبدالله",
+    reem: "ريم",
+    salma: "سلمى",
+  };
+  const pairs = [
+    ["sh", "ش"], ["kh", "خ"], ["gh", "غ"], ["th", "ث"], ["dh", "ذ"],
+    ["ch", "تش"], ["ph", "ف"],
+  ];
+  let result = value.toLowerCase().split(/(\s+)/).map((part) => {
+    if (knownNames[part]) return knownNames[part];
+    let word = part;
+    pairs.forEach(([latin, arabic]) => {
+      word = word.replaceAll(latin, arabic);
+    });
+    return word;
+  }).join("");
+  const letters = {
+    a: "ا", b: "ب", c: "ك", d: "د", e: "ي", f: "ف", g: "ج", h: "ه",
+    i: "ي", j: "ج", k: "ك", l: "ل", m: "م", n: "ن", o: "و", p: "ب",
+    q: "ق", r: "ر", s: "س", t: "ت", u: "و", v: "ف", w: "و", x: "كس",
+    y: "ي", z: "ز",
+  };
+  return result.split("").map((letter) => letters[letter] ?? letter).join("");
+}
+
+function getNameTranslations(name) {
+  const hasArabic = /[\u0600-\u06ff]/.test(name);
+  return hasArabic
+    ? { ar: name, en: transliterateArabicToEnglish(name) }
+    : { ar: transliterateEnglishToArabic(name), en: name };
+}
 
 function setLanguage(language) {
   const isArabic = language === "ar";
@@ -300,6 +529,11 @@ function setLanguage(language) {
   document.querySelector("#password").placeholder = labelTranslations.passwordPlaceholder;
   document.querySelector("#phone").placeholder = labelTranslations.phonePlaceholder;
   document.querySelector("#major").placeholder = labelTranslations.majorPlaceholder;
+  const majorInput = document.querySelector("#major");
+  const majorKey = findMajorKey(majorInput.value);
+  if (majorKey) {
+    majorInput.value = copy.majors[majorKey];
+  }
   document.querySelector("#skills").placeholder = labelTranslations.skillsPlaceholder;
   document.querySelector("#experience").placeholder = labelTranslations.experiencePlaceholder;
 
@@ -309,28 +543,38 @@ function setLanguage(language) {
     `${labelTranslations.interests} <span class="optional">${isArabic ? "اختر ما يناسبك" : "Choose what fits you"}</span>`;
 
   const terms = document.querySelector(".terms");
-  const termsLinks = terms.querySelectorAll("a");
-  terms.childNodes[terms.childNodes.length - 1].textContent =
-    ` ${labelTranslations.termsAnd} `;
-  termsLinks[0].textContent = labelTranslations.termsLink;
-  termsLinks[1].text = labelTranslations.privacyLink;
-
   const termsText = terms.querySelector("span:last-child");
   termsText.innerHTML =
     `${labelTranslations.terms} <a href="#">${labelTranslations.termsLink}</a> ${labelTranslations.termsAnd} <a href="#">${labelTranslations.privacyLink}</a>`;
 
-  const educationOptions = isArabic
-    ? ["اختر المستوى", "ثانوي", "بكالوريوس", "ماجستير", "دكتوراه", "دبلوم أو شهادة"]
-    : ["Select level", "High school", "Bachelor's", "Master's", "PhD", "Diploma or certificate"];
-  const stageOptions = isArabic
-    ? ["اختر المرحلة", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "خريج حديث", "دراسات العليا"]
-    : ["Select stage", "First year", "Second year", "Third year", "Fourth year", "Recent graduate", "Postgraduate"];
+  const choiceLabels = isArabic
+    ? {
+        educationLevel: ["ثانوي", "بكالوريوس", "ماجستير", "دكتوراه", "دبلوم أو شهادة"],
+        academicStage: ["السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "خريج حديث", "دراسات العليا"],
+      }
+    : {
+        educationLevel: ["High school", "Bachelor's", "Master's", "PhD", "Diploma or certificate"],
+        academicStage: ["First year", "Second year", "Third year", "Fourth year", "Recent graduate", "Postgraduate"],
+      };
+  const choiceValues = choiceLabels;
 
-  [...document.querySelectorAll("#educationLevel option")].forEach((option, index) => {
-    option.textContent = educationOptions[index];
-  });
-  [...document.querySelectorAll("#academicStage option")].forEach((option, index) => {
-    option.textContent = stageOptions[index];
+  Object.entries(choiceLabels).forEach(([inputId, labels]) => {
+    const group = document.querySelector(`[data-choice-for="${inputId}"]`);
+    const input = document.getElementById(inputId);
+    group.setAttribute("aria-label", labelTranslations[inputId]);
+    const previousValue = input.value;
+    const selectedIndex = Array.from(group.querySelectorAll(".choice-chip"))
+      .findIndex((chip) => chip.dataset.value === previousValue);
+
+    group.querySelectorAll(".choice-chip").forEach((chip, index) => {
+      chip.textContent = labels[index];
+      chip.dataset.value = choiceValues[inputId][index];
+      const selected = index === selectedIndex;
+      chip.classList.toggle("active", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+    });
+
+    input.value = selectedIndex < 0 ? "" : choiceValues[inputId][selectedIndex];
   });
 
   const languageLabels = isArabic

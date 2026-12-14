@@ -32,15 +32,13 @@ body {
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
 }
 
 button,
 a,
-label,
-select {
+label {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -233,8 +231,7 @@ form {
   font-size: 12px;
 }
 
-.field input,
-.field select {
+.field input {
   width: 100%;
   height: 52px;
   border: 1px solid #dce2d8;
@@ -250,28 +247,16 @@ form {
   color: #adb4ac;
 }
 
-.field select {
-  cursor: pointer;
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #798277 50%),
-    linear-gradient(135deg, #798277 50%, transparent 50%);
-  background-position:
-    calc(100% - 18px) 23px,
-    calc(100% - 13px) 23px;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  padding-left: 38px;
-}
-
-.field input:focus,
-.field select:focus {
+.field input:focus {
   border-color: #77a88e;
   box-shadow: 0 0 0 3px rgba(31, 107, 70, 0.10);
 }
 
-.field input.invalid,
-.field select.invalid {
+.field input.invalid {
+  border-color: var(--danger);
+}
+
+.field input.invalid + .choice-chips .choice-chip {
   border-color: var(--danger);
 }
 
@@ -315,6 +300,41 @@ form {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
+}
+
+.choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice-chip {
+  min-height: 44px;
+  border: 1px solid #dde3da;
+  border-radius: 999px;
+  padding: 8px 15px;
+  color: #596159;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.choice-chip:hover {
+  border-color: #aabaaa;
+}
+
+.choice-chip.active {
+  border-color: #82a993;
+  color: var(--green-dark);
+  background: var(--green-soft);
+  box-shadow: inset 0 0 0 1px rgba(31, 107, 70, 0.05);
+}
+
+.choice-chip:focus-visible {
+  outline: 3px solid rgba(31, 107, 70, 0.22);
+  outline-offset: 2px;
 }
 
 .chip {
@@ -523,8 +543,7 @@ form {
     grid-column: auto;
   }
 
-  .field input,
-  .field select {
+  .field input {
     height: 50px;
   }
 

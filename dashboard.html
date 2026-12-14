@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f2" />
+    <title>لوحة الطالب | Sum</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="topbar">
+        <a class="brand" href="dashboard.html" aria-label="العودة إلى لوحة التحكم">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M7 8.5C7 6.57 8.57 5 10.5 5h11C23.43 5 25 6.57 25 8.5v15c0 1.93-1.57 3.5-3.5 3.5h-11A3.5 3.5 0 0 1 7 23.5v-15Z" fill="currentColor"/>
+              <path d="M12 10.5h8M12 15h8M12 19.5h5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Sum</span>
+        </a>
+
+        <button class="language-button" id="languageButton" type="button" aria-label="تغيير اللغة">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M3 12h18M12 3c2.2 2.5 3.3 5.5 3.3 9S14.2 18.5 12 21M12 3C9.8 5.5 8.7 8.5 8.7 12S9.8 18.5 12 21" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+          <span>العربية</span>
+        </button>
+      </header>
+
+      <div class="dashboard-shell">
+        <section class="welcome" aria-labelledby="welcomeTitle">
+          <div>
+            <p class="eyebrow" id="welcomeEyebrow">مرحبًا بعودتك</p>
+            <h1 id="welcomeTitle">مرحبًا، سارة 👋</h1>
+            <p class="student-major" id="studentMajor">هندسة البرمجيات</p>
+          </div>
+          <button class="discover-button" id="discoverButton" type="button">
+            <span>استكشف الفرص</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </section>
+
+        <section class="stats-grid" aria-label="إحصاءات الفرص">
+          <article class="stat-card">
+            <span class="stat-icon interest" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5 10.55 19.2C5.4 14.6 2 11.5 2 7.7A5.6 5.6 0 0 1 7.6 2c1.7 0 3.35.8 4.4 2.05A5.75 5.75 0 0 1 16.4 2 5.6 5.6 0 0 1 22 7.7c0 3.8-3.4 6.9-8.55 11.5L12 20.5Z" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+            <div>
+              <strong id="interestedCount">0</strong>
+              <span data-stat="interested">Interested</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-icon applied" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h10v4H7V3ZM5 5H3v16h18V5h-2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8 13 2.5 2.5L16 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <strong id="appliedCount">0</strong>
+              <span data-stat="applied">Applied</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-icon accepted" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="m7.5 12 3 3 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <strong id="acceptedCount">0</strong>
+              <span data-stat="accepted">Accepted</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="opportunities-section" aria-labelledby="opportunitiesTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" id="opportunitiesEyebrow">مساراتك التعليمية</p>
+              <h2 id="opportunitiesTitle">فرصي</h2>
+            </div>
+            <span class="opportunity-total" id="opportunityTotal">5 فرص</span>
+          </div>
+
+          <div class="toolbar">
+            <label class="search-box" for="searchInput">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/>
+                <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="ابحث عن فرصة..." />
+            </label>
+
+            <div class="filter-box">
+              <span id="filterLabel">الحالة</span>
+              <input id="statusFilter" type="hidden" value="all" />
+              <div class="choice-chips status-chips" data-choice-for="statusFilter" role="radiogroup" aria-label="الحالة">
+                <button type="button" class="choice-chip active" data-value="all" aria-pressed="true">كل الحالات</button>
+                <button type="button" class="choice-chip" data-value="Interested" aria-pressed="false">مهتم</button>
+                <button type="button" class="choice-chip" data-value="Applied" aria-pressed="false">تم التقديم</button>
+                <button type="button" class="choice-chip" data-value="Accepted" aria-pressed="false">مقبول</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="opportunities-list" id="opportunitiesList"></div>
+        </section>
+      </div>
+    </main>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>
